@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>متصفحك الشخصي</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* شريط الأدوات */
+    #toolbar {
+      background-color: #222;
+      padding: 10px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    input {
+      flex: 1;
+      padding: 5px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 5px 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    iframe {
+      width: 100%;
+      height: 90vh;
+      border: none;
+    }
+
+    /* زر الوضع الليلي */
+    #darkModeBtn {
+      margin-left: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toolbar">
+    <button onclick="goBack()">◀</button>
+    <button onclick="goForward()">▶</button>
+    <input id="url" placeholder="أدخل رابط الموقع..." />
+    <button onclick="go()">اذهب</button>
+    <button id="darkModeBtn" onclick="toggleDarkMode()">🌙 وضع ليلي</button>
+  </div>
+
+  <iframe id="frame" src="https://example.com"></iframe>
+
+  <script>
+    const frame = document.getElementById('frame');
+    const urlInput = document.getElementById('url');
+    const historyStack = [];
+    let currentIndex = -1;
+    let darkMode = false;
+
+    // الانتقال إلى الرابط
+    function go() {
+      let link = urlInput.value.trim();
+      if (!link) return;
+      if (!link.startsWith('http')) link = 'https://' + link;
+      frame.src = link;
+
+      // تحديث التاريخ
+      historyStack.splice(currentIndex + 1);
+      historyStack.push(link);
+      currentIndex++;
+    }
+
+    // رجوع
+    function goBack() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        frame.src = historyStack[currentIndex];
+        urlInput.value = historyStack[currentIndex];
+      }
+    }
+
+    // تقدم
+    function goForward() {
+      if (currentIndex < historyStack.length - 1) {
+        currentIndex++;
+        frame.src = historyStack[currentIndex];
+        urlInput.value = historyStack[currentIndex];
+      }
+    }
+
+    // وضع ليلي
+    function toggleDarkMode() {
+      darkMode = !darkMode;
+      document.body.style.backgroundColor = darkMode ? '#121212' : '#fff';
+      document.body.style.color = darkMode ? '#fff' : '#000';
+      document.getElementById('toolbar').style.backgroundColor = darkMode ? '#333' : '#222';
+      const buttons = document.querySelectorAll('button');
+      buttons.forEach(btn => btn.style.backgroundColor = darkMode ? '#555' : '');
+      const inputs = document.querySelectorAll('input');
+      inputs.forEach(input => input.style.backgroundColor = darkMode ? '#444' : '');
+      inputs.forEach(input => input.style.color = darkMode ? '#fff' : '#000');
+    }
+  </script>
+</body>
+</html>
+ 
